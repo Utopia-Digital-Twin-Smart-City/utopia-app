@@ -25,3 +25,9 @@ class SensorDailyStatsResponse(BaseModel):
     max_value: float
     reading_count: int
     median_value: float
+
+@app.get("/sensor-data/")
+async def get_sensor_data(data: SensorData):
+    sensor_value = data.value
+    time = data.datetime
+    print(f'in {time} the data was {sensor_value}')
