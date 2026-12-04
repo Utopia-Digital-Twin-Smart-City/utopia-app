@@ -1,0 +1,28 @@
+name: Utopia CI Demo
+
+on:
+  workflow_dispatch:
+    inputs:
+      simulate_failure:
+        description: "Simulate a failed check"
+        type: boolean
+        default: false
+
+permissions: {}
+
+jobs:
+  demo:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Run demo check
+        env:
+          SIMULATE_FAILURE: ${{ inputs.simulate_failure }}
+        run: |
+          if [ "$SIMULATE_FAILURE" = "true" ]; then
+            echo "Demo check failed"
+            exit 1
+          fi
+          echo "Demo check passed"
+
+      - name: Next step
+        run: echo "The check passed, so this step ran."
