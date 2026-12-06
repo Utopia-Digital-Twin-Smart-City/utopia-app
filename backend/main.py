@@ -14,6 +14,14 @@ from sensor_classes import (
     SensorDailyStatsResponse,
 )
 
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    await init_postgres()
+    yield
+    await close_postgres()
+
+app = FastAPI(lifespan=lifespan)
+
 app = FastAPI()
 
 dotenv.load_dotenv()
@@ -171,11 +179,3 @@ async def get_sensor_daily_avg(
         )
         for row in rows
     ]
-
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-    await init_postgres()
-    yield
-    await close_postgres()
-
-app = FastAPI(lifespan=lifespan)
