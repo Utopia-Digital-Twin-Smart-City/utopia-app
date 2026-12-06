@@ -6,6 +6,7 @@ from fastapi import FastAPI, HTTPException, Body, Depends, Path, Query
 from pydantic import BaseModel
 from datetime import datetime, date
 from typing import List, Optional, Union
+from contextlib import asynccontextmanager
 from sensor_classes import (
     SensorData,
     SensorDataBatch,
@@ -170,3 +171,11 @@ async def get_sensor_daily_avg(
         )
         for row in rows
     ]
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    await init_postgres()
+    yield
+    await close_postgres()
+
+app = FastAPI(lifespan=lifespan)
