@@ -109,6 +109,33 @@ async def stream_sensor_data(
 
     return {"message": "Sensor data streamed successfully."}
 
+@app.get("/sensor_data/{sensor_id}", response_model=List[SensorData])
+async def get_sensor_data(
+    sensor_id: int = Path(..., description="The ID of the sensor"),
+    db: Pool = Depends(get_postgres),
+):
+    query = """
+    SELECT value, time FROM (
+        SELECT value, time
+        FROM sensor_data
+        WHERE sensor_id = $1
+        ORDER BY time DESC
+        LIMIT $2
+    ) recent_data
+    ORDER BY time ASC;
+    """
+
+    async with db.acquire() as conn:
+        rows = await conn.fetch(query, sensor_id)
+
+    if not rows:
+        raise HTTPException(status_code=404, detail="No data found for this sensor.")
+
+    return [
+        SensorData(value=row["value"], timestamp=row["time"])
+        for row in rows
+    ]
+
 @app.get(
     "/daily_avg/{sensor_id}", response_model=List[SensorDailyStatsResponse]
 )
