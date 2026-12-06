@@ -108,3 +108,52 @@ async def stream_sensor_data(
                 )
 
     return {"message": "Sensor data streamed successfully."}
+
+@app.get(
+    "/daily_avg/{sensor_id}", response_model=List[SensorDailyStatsResponse]
+)
+async def get_sensor_daily_avg(
+    sensor_id: int = Path(..., description="The ID of the sensor"),
+    db: Pool = Depends(get_postgres),
+):
+
+    query = """
+    WITH sensor_stats AS (
+        SELECT
+            time_bucket('1 day', time) AS day,
+            sensor_id,
+            avg(value) AS avg_value,
+            min(value) AS min_value,
+            max(value) AS max_value,
+            count(*) AS reading_count,
+            percentile_cont(0.5) WITHIN GROUP (ORDER BY value) AS median_value,
+            percentile_cont(0.75) WITHIN GROUP (ORDER BY value) -
+            percentile_cont(0.25) WITHIN GROUP (ORDER BY value) AS iqr_value
+        FROM sensor_data
+        WHERE sensor_id = $1
+        GROUP BY day, sensor_id
+    )
+    SELECT * FROM sensor_stats
+    ORDER BY day DESC
+    LIMIT 7;
+    """
+
+    async with db.acquire() as conn:
+        rows = await conn.fetch(query, sensor_id)
+
+    if not rows:
+        raise HTTPException(status_code=404, detail="No data found for this sensor.")
+
+    return [
+        SensorDailyStatsResponse(
+            day=row["day"],
+            sensor_id=row["sensor_id"],
+            avg_value=row["avg_value"],
+            min_value=row["min_value"],
+            max_value=row["max_value"],
+            reading_count=row["reading_count"],
+            median_value=row["median_value"],
+            iqr_value=row["iqr_value"],
+        )
+        for row in rows
+    ]
