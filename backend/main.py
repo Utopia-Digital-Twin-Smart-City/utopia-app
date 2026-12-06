@@ -1,10 +1,11 @@
 import os
 import asyncpg
+from asyncpg import Pool
 import dotenv
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Body, Depends, Path, Query
 from pydantic import BaseModel
 from datetime import datetime, date
-from typing import List
+from typing import List, Optional, Union
 
 app = FastAPI()
 
