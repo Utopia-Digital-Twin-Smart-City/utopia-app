@@ -84,3 +84,27 @@ async def create_sensor(
 
     return {"sensor_id": sensor_id, "message": "Sensor created successfully."}
 
+@app.post("/sensor_data/{sensor_id}")
+async def stream_sensor_data(
+    sensor_id: int = Path(...),
+    sensor_data: Union[SensorData, SensorDataBatch] = Body(...),
+    db: Pool = Depends(get_postgres),
+):
+    insert_query = """
+    INSERT INTO sensor_data (sensor_id, value, time)
+    VALUES ($1, $2, $3);
+    """
+
+    async with db.acquire() as conn:
+        async with conn.transaction():
+            if isinstance(sensor_data, SensorDataBatch):
+                for data in sensor_data.data:
+                    await conn.execute(
+                        insert_query, sensor_id, data.value, data.timestamp
+                    )
+            elif isinstance(sensor_data, SensorData):
+                await conn.execute(
+                    insert_query, sensor_id, sensor_data.value, sensor_data.timestamp
+                )
+
+    return {"message": "Sensor data streamed successfully."}
