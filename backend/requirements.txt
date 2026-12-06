@@ -5,3 +5,5 @@ datetime==6.0
 typing==3.7.4.3
 asyncpg==0.32.0
 python-dotenv==1.2.4
+pytest==9.2.0
+httpx2==2.18.0
