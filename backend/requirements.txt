@@ -3,3 +3,5 @@ uvicorn==0.54.0
 pydantic==2.14.2
 datetime==6.0
 typing==3.7.4.3
+asyncpg==0.32.0
+python-dotenv==1.2.4
