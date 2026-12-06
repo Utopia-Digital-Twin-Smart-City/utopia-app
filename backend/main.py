@@ -64,8 +64,23 @@ async def close_postgres() -> None:
     else:
         raise ConnectionError("PostgreSQL connection pool is not initialized.")
 
-@app.get("/sensor-data/")
-async def get_sensor_data(data: SensorData):
-    sensor_value = data.value
-    time = data.datetime
-    print(f'in {time} the data was {sensor_value}')
+@app.post("/sensors")
+async def create_sensor(
+    sensor: SensorCreate = Body(...), db: Pool = Depends(get_postgres)
+):
+    insert_query = """
+    INSERT INTO sensors (sensor_type, description, location)
+    VALUES ($1, $2, $3)
+    RETURNING sensor_id;
+    """
+
+    async with db.acquire() as conn:
+        sensor_id = await conn.fetchval(
+            insert_query, sensor.sensor_type, sensor.description, sensor.location
+        )
+
+    if sensor_id is None:
+        raise HTTPException(status_code=500, detail="Failed to create sensor")
+
+    return {"sensor_id": sensor_id, "message": "Sensor created successfully."}
+
