@@ -16,3 +16,13 @@ to start the backend as a test
 ```bash
 uvicorn main:app --reload
 ```
+
+### API endpoints
+- `POST`  /sensors
+  - used to create sensors with IDs
+- `POST` /sensor_data/{sensor_id}
+  - sends the sensor data to the database
+- `GET` /sensor_data/{sensor_id}
+  - gets the sensor data from the database
+- `GET` /daily-avg/{sensor_id}
+  - gets a daily avg from the data sent
