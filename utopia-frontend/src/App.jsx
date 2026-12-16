@@ -3,7 +3,7 @@ import { useState } from 'react'
 import {
   Menu, Search, Bell, ChevronDown, Home, Radio,
   Lightbulb, Camera, Settings, Droplets, Thermometer,
-  Wind, Sun, Activity, Zap, Video, Leaf, CircleDot,
+  Wind, Sun, Zap, Video, Leaf, CircleDot,
   Power, ChevronRight, ChartNoAxesColumnIncreasing
 } from 'lucide-react'
 import './App.css'
